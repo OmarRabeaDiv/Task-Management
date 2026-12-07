@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "AwL8/TV1DWM=",
+  "success": true,
+  "projectFilePath": "/home/omar/Desktop/Task-Management/TaskManagement.API/TaskManagement.API.csproj",
+  "expectedPackageFiles": [
+    "/home/omar/.nuget/packages/microsoft.aspnetcore.openapi/11.0.0/microsoft.aspnetcore.openapi.11.0.0.nupkg.sha512",
+    "/home/omar/.nuget/packages/microsoft.openapi/3.11.0/microsoft.openapi.3.11.0.nupkg.sha512"
+  ],
+  "logs": []
+}
