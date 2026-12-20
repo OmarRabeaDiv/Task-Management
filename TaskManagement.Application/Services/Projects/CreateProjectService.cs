@@ -1,5 +1,5 @@
-using TaskManagement.Application.Interfaces;
-using TaskManagement.Application.Interfaces.Repositories;
+using TaskManagement.Application.Contracts;
+using TaskManagement.Application.Contracts.Repositories;
 using TaskManagement.Domain.Entities;
 
 namespace TaskManagement.Application.Services.Projects;

@@ -1,6 +1,6 @@
 using System;
 
-namespace TaskManagement.API.DTOs;
+namespace TaskManagement.API.DTOs.Projects;
 
 public class CreateProjectRequest
 {

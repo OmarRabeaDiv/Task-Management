@@ -1,6 +1,6 @@
 using System;
 
-namespace TaskManagement.Application.Interfaces;
+namespace TaskManagement.Application.Contracts;
 
 public interface IUnitOfWork
 {

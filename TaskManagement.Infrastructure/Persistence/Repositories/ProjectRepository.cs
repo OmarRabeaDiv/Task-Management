@@ -1,5 +1,5 @@
 using System;
-using TaskManagement.Application.Interfaces.Repositories;
+using TaskManagement.Application.Contracts.Repositories;
 using TaskManagement.Domain.Entities;
 namespace TaskManagement.Infrastructure.Persistence.Repositories;
 

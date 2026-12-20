@@ -1,13 +1,15 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TaskManagement.API.DTOs;
+using TaskManagement.API.DTOs.Projects;
 using TaskManagement.Application.Services.Projects;
 
 namespace TaskManagement.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ProjectController(CreateProjectService createProjectService) : ControllerBase
+    [Authorize]
+    public class ProjectsController(CreateProjectService createProjectService) : ControllerBase
     {
         [HttpPost]
         public async Task<IActionResult> Create(

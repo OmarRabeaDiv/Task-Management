@@ -2,7 +2,7 @@ using System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using TaskManagement.Application.Interfaces;
+using TaskManagement.Application.Contracts;
 using TaskManagement.Domain.Entities;
 using TaskManagement.Infrastructure.Identity;
 

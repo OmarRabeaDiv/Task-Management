@@ -4,13 +4,14 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
-using TaskManagement.Application.Interfaces;
-using TaskManagement.Application.Interfaces.Repositories;
+using TaskManagement.Application.Contracts;
+using TaskManagement.Application.Contracts.Repositories;
 using TaskManagement.Infrastructure.Identity;
 using TaskManagement.Infrastructure.Persistence;
 using TaskManagement.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using TaskManagement.Application.Contracts.Identity;
 
 namespace TaskManagement.Infrastructure.DependencyInjection;
 
@@ -53,7 +54,11 @@ public static class InfrastructureServiceRegister
         .AddSignInManager()
         .AddDefaultTokenProviders();
 
+        services.AddScoped<IIdentityService, IdentityService>();
+
         // JWT
+        services.AddScoped<ITokenService, JwtTokenService>();
+        
         var issuer = config["Jwt:Issuer"]
             ?? throw new InvalidOperationException("JWT Issuer is missing.");
 

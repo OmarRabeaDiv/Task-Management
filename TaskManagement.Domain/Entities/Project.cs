@@ -31,7 +31,7 @@ public class Project
             throw new ArgumentException("OwnerId cannot be empty.");
         }
         // every new project starts with one owner.
-        _members.Add(new ProjectMember(Id, ownerId, Enums.ProjectRole.Owner));
+        _members.Add(new ProjectMember(Id, ownerId, ProjectRole.Owner));
     }
 
     public void AddMember(Guid userId)

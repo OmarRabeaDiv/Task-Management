@@ -1,7 +1,7 @@
 using System;
 using TaskManagement.Domain.Entities;
 
-namespace TaskManagement.Application.Interfaces.Repositories;
+namespace TaskManagement.Application.Contracts.Repositories;
 
 public interface IProjectRepository
 {
