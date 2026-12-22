@@ -11,4 +11,6 @@ public interface IIdentityService
         string lastName);
 
     Task<AuthenticatedUser?> ValidateCredentialsAsync(string email, string password);
+
+    Task<bool> UserExists(Guid userId);
 }

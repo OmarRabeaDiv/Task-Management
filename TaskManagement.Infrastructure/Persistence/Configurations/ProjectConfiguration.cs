@@ -10,6 +10,7 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
     public void Configure(EntityTypeBuilder<Project> builder)
     {
         builder.HasKey(p => p.Id);
+        builder.Property(p=>p.Id).ValueGeneratedNever();
 
         builder.Property(p => p.Name)
             .IsRequired()
@@ -20,17 +21,6 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
 
         builder.Property(p => p.CreatedAt)
             .IsRequired();
-
-        // Project - TaskItem relationship
-        builder.HasMany(p => p.Tasks)
-            .WithOne()
-            .HasForeignKey(t => t.ProjectId)
-            .IsRequired(false)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        builder.Navigation(p => p.Tasks)
-            .HasField("_tasks")
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         // Project - ProjectMember relationship
         builder.HasMany(p => p.Members)

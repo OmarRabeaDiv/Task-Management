@@ -1,11 +1,121 @@
-@TaskManagement.API_HostAddress = http://localhost:5168
+@host = http://localhost:5168
+@password = Test@1234
+@futureDate = 2027-06-01T00:00:00Z
+@pastDate = 2020-01-01T00:00:00Z
+@randomId = 3f2b8c1e-5a47-4d1b-9c0e-7a6d2e8f1b34
 
-GET {{TaskManagement.API_HostAddress}}/openapi/v1.json
-Accept: application/json
+### SETUP: register both users (400 on later runs is fine, they already exist)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "owner@test.com", "password": "{{password}}", "firstName": "Owner", "lastName": "Test" }
 
 ###
+POST {{host}}/api/auth/register
+Content-Type: application/json
 
-GET {{TaskManagement.API_HostAddress}}/weatherforecast/
-Accept: application/json
+{ "email": "sam@test.com", "password": "{{password}}", "firstName": "Sam", "lastName": "Test" }
+
+### Paste Sam's id here ONCE, after registering him:
+### SELECT Id FROM AspNetUsers WHERE Email = 'sam@test.com'
+###
+@samId = FD70AAB0-7A9C-42F5-6C69-08DF603176EF
+
+### SETUP: log in as both
+# @name ownerLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "owner@test.com", "password": "{{password}}" }
 
 ###
+@ownerToken = {{ownerLogin.response.body.token}}
+
+# @name samLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "sam@test.com", "password": "{{password}}" }
+
+###
+@samToken = {{samLogin.response.body.token}}
+
+### SETUP: a fresh project every run (expect 201)
+# @name createProject
+POST {{host}}/api/projects
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "name": "Proj {{$guid}}", "description": "test" }
+
+###
+@projectId = {{createProject.response.body.id}}
+
+### 1. Outsider (Sam, not a member yet) creates a task. Expect 403
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{samToken}}
+Content-Type: application/json
+
+{ "title": "Outsider task", "priority": 1, "dueDate": "{{futureDate}}" }
+
+### Add Sam as a member. Expect 204
+POST {{host}}/api/projects/{{projectId}}/members
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "userId": "{{samId}}" }
+
+### 2. No assignee. Expect 201
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "No assignee", "priority": 1, "dueDate": "{{futureDate}}" }
+
+### 3. Assignee is Sam. Expect 201
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "For Sam", "priority": 1, "dueDate": "{{futureDate}}", "assignedToUserId": "{{samId}}" }
+
+### 4. Assignee is not a member. Expect 422
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "Bad assignee", "priority": 1, "dueDate": "{{futureDate}}", "assignedToUserId": "{{randomId}}" }
+
+### 5. Empty-Guid assignee. Expect 400
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "Empty guid", "priority": 1, "dueDate": "{{futureDate}}", "assignedToUserId": "00000000-0000-0000-0000-000000000000" }
+
+### 6. Due date in the past. Expect 400
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "Late", "priority": 1, "dueDate": "{{pastDate}}" }
+
+### 7. Empty title. Expect 400
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "", "priority": 1, "dueDate": "{{futureDate}}" }
+
+### 8. Project does not exist. Expect 404
+POST {{host}}/api/projects/{{randomId}}/tasks
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "Lost", "priority": 1, "dueDate": "{{futureDate}}" }
+
+### 9. No token. Expect 401
+POST {{host}}/api/projects/{{projectId}}/tasks
+Content-Type: application/json
+
+{ "title": "Anonymous", "priority": 1, "dueDate": "{{futureDate}}" }

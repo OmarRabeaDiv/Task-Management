@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212013919_AddIdentityTables";
+    public override string LastMigrationId => "20261222004919_TasksRequireProject";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -161,7 +161,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("TaskManagement.Domain.Entities.Project", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<DateTime>("CreatedAt")
@@ -185,7 +184,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("TaskManagement.Domain.Entities.ProjectMember", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<DateTime>("JoinedAt")
@@ -206,6 +204,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasFilter("[Role] = 0");
 
+                b.HasIndex("UserId");
+
                 b.HasIndex("ProjectId", "UserId")
                     .IsUnique();
 
@@ -215,15 +215,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("TaskManagement.Domain.Entities.TaskItem", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<Guid?>("AssignedToUserId")
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Description")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
 
                 b.Property<DateTime>("DueDate")
                     .HasColumnType("datetime2");
@@ -231,7 +230,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Priority")
                     .HasColumnType("int");
 
-                b.Property<Guid?>("ProjectId")
+                b.Property<Guid>("ProjectId")
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<int>("Status")
@@ -239,7 +238,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Title")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
 
                 b.HasKey("Id");
 
@@ -380,21 +380,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.HasOne("TaskManagement.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("TaskManagement.Domain.Entities.TaskItem", b =>
             {
                 b.HasOne("TaskManagement.Domain.Entities.Project", null)
-                    .WithMany("Tasks")
+                    .WithMany()
                     .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.SetNull);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("TaskManagement.Domain.Entities.Project", b =>
             {
                 b.Navigation("Members");
-
-                b.Navigation("Tasks");
             });
 #pragma warning restore 612, 618
     }

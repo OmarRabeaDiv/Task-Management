@@ -34,6 +34,11 @@ public class IdentityService(UserManager<ApplicationUser> userManager) : IIdenti
         return new IdentityResult(result.Succeeded, errors);
     }
 
+    public async Task<bool> UserExists(Guid userId)
+    {
+        return await userManager.FindByIdAsync(userId.ToString()) is not null;
+    }
+
     public async Task<AuthenticatedUser?> ValidateCredentialsAsync(string email, string password)
     {
         ApplicationUser? user = await userManager.FindByEmailAsync(email);

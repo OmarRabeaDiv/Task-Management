@@ -12,8 +12,9 @@ public class JwtTokenService(IConfiguration config) : ITokenService
 {
     public string GenerateToken(AuthenticatedUser user)
     {
-         var secretKey = config["Jwt:SecretKey"]
+        var secretKey = config["Jwt:SecretKey"]
             ?? throw new InvalidOperationException("JWT SecretKey is missing.");
+            
         var expiryMinutes = int.Parse(config["Jwt:ExpiryMinutes"] ?? "60");
 
         // Same key, same encoding as the validation side in InfrastructureServiceRegister

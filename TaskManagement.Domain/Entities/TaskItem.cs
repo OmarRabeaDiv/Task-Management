@@ -1,5 +1,6 @@
 using System;
 using TaskManagement.Domain.Enums;
+using TaskManagement.Domain.Exceptions;
 using TaskStatus = TaskManagement.Domain.Enums.TaskStatus;
 
 namespace TaskManagement.Domain.Entities;
@@ -8,80 +9,61 @@ public class TaskItem
 {
     public Guid Id { get; private set; }
     public string Title { get; private set; }
-    public string Description { get; private set; }
+    public string? Description { get; private set; }
     public TaskStatus Status { get; private set;} = TaskStatus.Todo;
     public TaskPriority Priority { get; private set; }
     public DateTime DueDate { get; private set; }
     public Guid? AssignedToUserId { get; private set; }
 
     public Guid? ProjectId { get; private set; }
-    public TaskItem(string title, string description, 
+    private TaskItem() { } // For EF Core: skips validation when loading rows
+
+    public TaskItem(Guid projectId, string title, string? description,
         TaskPriority priority, DateTime dueDate, Guid? assignedToUserId)
     {
+        if (projectId == Guid.Empty)
+            throw new ArgumentException("ProjectId cannot be empty.");
+
         Id = Guid.NewGuid();
+        ProjectId = projectId;
 
-        CheckTitle(title);
-        Title = title;
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Title cannot be empty or null.");
+        Title = title.Trim();
 
-        Description = description;
+        Description = description ?? string.Empty;
 
-        CheckTaskPriority(priority);
+        if (!Enum.IsDefined(typeof(TaskPriority), priority))
+            throw new ArgumentException("Invalid priority value.");
         Priority = priority;
 
+        if (dueDate.Date < DateTime.UtcNow.Date)
+            throw new ArgumentException("Due date cannot be in the past.");
         DueDate = dueDate;
 
-        CheckAssignedToUserId(assignedToUserId);
+        //null is allowed, an empty Guid is not.
+        if (assignedToUserId == Guid.Empty)
+            throw new ArgumentException("AssignedToUserId cannot be empty.");
         AssignedToUserId = assignedToUserId;
     }
-
-    private bool IsTaskStatus(TaskStatus status) 
-        => Enum.IsDefined(typeof(TaskStatus), status);
-    private bool IsTaskPriority(TaskPriority priority) 
-        => Enum.IsDefined(typeof(TaskPriority), priority);
-    private void CheckTaskStatus(TaskStatus status)
-    {
-        if(!IsTaskStatus(status))
-        {
-            throw new ArgumentException("Invalid status value.");
-        }
-    }
-    private void CheckTaskPriority(TaskPriority priority)
-    {
-        if(!IsTaskPriority(priority))
-        {
-            throw new ArgumentException("Invalid priority value.");
-        }
-    }
-    private void CheckTitle(string title)
-    {
-        if(string.IsNullOrWhiteSpace(title))
-        {
-            throw new ArgumentException("Title cannot be empty or null.");
-        }
-    }
-    private void CheckAssignedToUserId(Guid? assignedToUserId)
-    {
-        if(assignedToUserId.HasValue && assignedToUserId.Value == Guid.Empty)
-        {
-            throw new ArgumentException("AssignedToUserId cannot be empty.");
-        }
-    }
- 
     public void Complete()
     {
         if(Status == TaskStatus.Completed)
         {
-            throw new InvalidOperationException("Task is already completed.");
+            throw new DomainException("Task is already completed.");
         }
         Status = TaskStatus.Completed;
     }
 
     public void ChangeStatus(TaskStatus newStatus)
     {
-        CheckTaskStatus(newStatus);
+        if(!Enum.IsDefined(typeof(TaskStatus), newStatus))
+        {
+            throw new ArgumentException("Invalid status value.");
+        }
         if(Status == TaskStatus.Completed && newStatus == TaskStatus.InProgress)
         {
-            throw new InvalidOperationException("Cannot change status of a completed task to In Progress.");
+            throw new DomainException("Cannot change status of a completed task to In Progress.");
         }
 
         if(newStatus == TaskStatus.Completed)
@@ -95,22 +77,31 @@ public class TaskItem
 
     public void UpdateTitle(string newTitle)
     {
-        CheckTitle(newTitle);
+        if(string.IsNullOrWhiteSpace(newTitle))
+        {
+            throw new ArgumentException("Title cannot be empty or null.");
+        }
         Title = newTitle;
     }
 
     public void UpdatePriority(TaskPriority newPriority)
     {
-        CheckTaskPriority(newPriority);
+        if(!Enum.IsDefined(typeof(TaskPriority), newPriority))
+        {
+            throw new ArgumentException("Invalid priority value.");
+        }
         Priority = newPriority;
     }
 
     public void AssignTo(Guid userId)
     {
-        CheckAssignedToUserId(userId);
+        if(userId == Guid.Empty)
+        {
+            throw new ArgumentException("UserId cannot be empty.");
+        }
         if(Status == TaskStatus.Completed)
         {
-            throw new InvalidOperationException("Cannot assign a completed task to a user.");
+            throw new DomainException("Cannot assign a completed task to a user.");
         }
         AssignedToUserId = userId;
     }
@@ -119,31 +110,11 @@ public class TaskItem
     {
         if(Status == TaskStatus.Completed)
         {
-            throw new InvalidOperationException("Cannot update a completed task.");
+            throw new DomainException("Cannot update a completed task.");
         }
         AssignedToUserId = null;
     }
 
-    internal void AssignToProject(Guid projId)
-    {
-        if(projId == Guid.Empty)
-        {
-            throw new ArgumentException("ProjectId cannot be empty.");
-        }
-        if(ProjectId != null)
-        {
-            throw new InvalidOperationException("Task already belongs to a different project.");
-        }
-        ProjectId = projId;
-    }
-
-    internal void UnassignFromProject(Guid projId)
-    {
-        if(ProjectId != projId)
-        {
-            throw new InvalidOperationException("Task does not belong to the specified project.");
-        }
-        ProjectId = null;
-    }
+   
     
 }

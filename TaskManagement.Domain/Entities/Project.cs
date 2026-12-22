@@ -1,5 +1,6 @@
 using System;
 using TaskManagement.Domain.Enums;
+using TaskManagement.Domain.Exceptions;
 
 namespace TaskManagement.Domain.Entities;
 
@@ -9,8 +10,6 @@ public class Project
     public string Name { get; private set; }
     public string Description { get; private set; }
     public DateTime CreatedAt { get; private set; }
-    private readonly List<TaskItem> _tasks = new();
-    public IReadOnlyCollection<TaskItem> Tasks => _tasks.AsReadOnly();
     private readonly List<ProjectMember> _members = new();
     public IReadOnlyCollection<ProjectMember> Members => _members.AsReadOnly();
     private Project() { } // For EF Core
@@ -22,7 +21,7 @@ public class Project
         {
             throw new ArgumentException("Project name cannot be empty or null.");
         }
-        Name = name;
+        Name = name.Trim();
         Description = description;
         CreatedAt = DateTime.UtcNow;
 
@@ -34,54 +33,64 @@ public class Project
         _members.Add(new ProjectMember(Id, ownerId, ProjectRole.Owner));
     }
 
-    public void AddMember(Guid userId)
+    public void AddMember(Guid actorId , Guid userId)
     {
-        if(userId == Guid.Empty)
-        {
-            throw new ArgumentException("UserId cannot be empty.");
-        }
+        if (userId == Guid.Empty || actorId == Guid.Empty)
+            throw new ArgumentException("UserId and ActorId cannot be empty.");
 
-        if(_members.Any(m => m.UserId == userId))
-        {
-            throw new InvalidOperationException("User is already a member of the project.");
-        }
+        // authorization
+        ProjectMember actor = _members.FirstOrDefault(m => m.UserId == actorId)
+        ?? throw new ForbiddenException("You are not a member of this project.");
+        if (actor.Role == ProjectRole.Member)
+            throw new ForbiddenException("Only owners and admins can add members.");
 
-        ProjectMember newMember = new ProjectMember(Id, userId, ProjectRole.Member);
-        _members.Add(newMember);
+        if (_members.Any(m => m.UserId == userId))
+            throw new DomainException("User is already a member of the project.");
+
+        _members.Add(new ProjectMember(Id, userId, ProjectRole.Member));
     }   
 
-    public void RemoveMember(Guid userId)
+    public void RemoveMember(Guid actorId , Guid userId)
     {
-        if(userId == Guid.Empty)
+        if(userId == Guid.Empty || actorId == Guid.Empty)
         {
-            throw new ArgumentException("UserId cannot be empty.");
+            throw new ArgumentException("UserId and ActorId cannot be empty.");
         }
 
-        var member = _members.FirstOrDefault(m => m.UserId == userId);
-        if(member == null)
+        ProjectMember actor = _members.FirstOrDefault(m => m.UserId == actorId)
+        ?? throw new ForbiddenException("You are not a member of the project.");
+        // a member can only remove themselves
+        if(actor.Role == ProjectRole.Member && actorId != userId)
         {
-            throw new InvalidOperationException("User is not a member of the project.");
+            throw new ForbiddenException("Only owners and admins can remove members.");
         }
+
+        ProjectMember member = _members.Find(m => m.UserId == userId) 
+        ?? throw new DomainException("User is not a member of this project");
 
         if(member.Role == ProjectRole.Owner)
         {
-            throw new InvalidOperationException("Cannot remove the owner of the project. Transfer ownership first.");
+            throw new DomainException("Cannot remove the owner of the project. Transfer ownership first.");
+        }
+
+        // an admin can't remove an admin(ok if themselves)
+        if(actor.Role == ProjectRole.Admin && member.Role == ProjectRole.Admin && actorId != userId)
+        {
+            throw new ForbiddenException("Admins can only remove members.");
         }
 
         _members.Remove(member);
     }
     public void ChangeMemberRole(Guid userId, ProjectRole newRole)
     {
-        var member = _members
-            .SingleOrDefault(m => m.UserId == userId);
+        var member = _members.SingleOrDefault(m => m.UserId == userId) 
+        ?? throw new DomainException("Member not found.");
+            
 
-        if (member == null)
-            throw new InvalidOperationException("Member not found.");
-
-        if (newRole == ProjectRole.Owner ||
-            member.Role == ProjectRole.Owner)
-            throw new InvalidOperationException(
-                "Use TransferOwnership to change the Owner.");
+        if (newRole == ProjectRole.Owner || member.Role == ProjectRole.Owner)
+        {
+            throw new DomainException("Use TransferOwnership to change the Owner.");
+        }
 
         member.ChangeRole(newRole);
     }
@@ -92,70 +101,32 @@ public class Project
             throw new ArgumentException("New owner Id cannot be empty.");
         }
 
-        var currentOwner = _members.FirstOrDefault(m => m.Role == ProjectRole.Owner);
-        if(currentOwner == null)
-        {
-            throw new InvalidOperationException("Current owner not found.");
-        }
+        var currentOwner = _members.FirstOrDefault(m => m.Role == ProjectRole.Owner)
+        ?? throw new DomainException("Current owner not found.");
 
-        var newOwner = _members.FirstOrDefault(m => m.UserId == newOwnerId);
-        if(newOwner == null)
-        {
-            throw new InvalidOperationException("New owner must be a member of the project.");
-        }
+        var newOwner = _members.FirstOrDefault(m => m.UserId == newOwnerId)
+        ?? throw new DomainException("New owner must be a member of the project.");
 
         currentOwner.ChangeRole(ProjectRole.Member);
         newOwner.ChangeRole(ProjectRole.Owner);
     }
 
 
+    public bool IsMember(Guid userId) => _members.Any(m => m.UserId == userId);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    public void AddTask(TaskItem task)
+    public void EnsureIsMember(Guid userId)
     {
-        if(task == null)
-        {
-            throw new ArgumentNullException(nameof(task), "Task cannot be null.");
-        }
-
-        if(_tasks.Any(t => t.Id == task.Id))
-        {
-            throw new InvalidOperationException("Task with the same Id already exists in the project.");
-        }
-
-        task.AssignToProject(Id); // Ensure the task's ProjectId is set to this project's Id
-        _tasks.Add(task);
+        if (!IsMember(userId))
+            throw new ForbiddenException("You are not a member of this project.");
     }
 
-    public void RemoveTask(TaskItem task)
+    public void EnsureCanBeAssigned(Guid userId)
     {
-        if(task == null)
-        {
-            throw new ArgumentNullException(nameof(task), "Task cannot be null.");
-        }
+        if (userId == Guid.Empty)
+            throw new ArgumentException("AssigneeId cannot be empty.");
 
-        if(!_tasks.Any(t => t.Id == task.Id))
-        {
-            throw new InvalidOperationException("Task does not exist in the project.");
-        }
-
-        task.UnassignFromProject(Id); // Optionally, you can unassign the task from the project
-        _tasks.Remove(task);
+        if (!IsMember(userId))
+            throw new DomainException("The assignee must be a member of the project.");
     }
-
     
 }
