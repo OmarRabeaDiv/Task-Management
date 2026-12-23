@@ -15,7 +15,7 @@ public class TaskItem
     public DateTime DueDate { get; private set; }
     public Guid? AssignedToUserId { get; private set; }
 
-    public Guid? ProjectId { get; private set; }
+    public Guid ProjectId { get; private set; }
     private TaskItem() { } // For EF Core: skips validation when loading rows
 
     public TaskItem(Guid projectId, string title, string? description,
@@ -46,14 +46,6 @@ public class TaskItem
             throw new ArgumentException("AssignedToUserId cannot be empty.");
         AssignedToUserId = assignedToUserId;
     }
-    public void Complete()
-    {
-        if(Status == TaskStatus.Completed)
-        {
-            throw new DomainException("Task is already completed.");
-        }
-        Status = TaskStatus.Completed;
-    }
 
     public void ChangeStatus(TaskStatus newStatus)
     {
@@ -61,16 +53,9 @@ public class TaskItem
         {
             throw new ArgumentException("Invalid status value.");
         }
-        if(Status == TaskStatus.Completed && newStatus == TaskStatus.InProgress)
-        {
-            throw new DomainException("Cannot change status of a completed task to In Progress.");
-        }
 
-        if(newStatus == TaskStatus.Completed)
-        {
-            Complete();
-            return;
-        }
+        if (Status == TaskStatus.Completed)
+            throw new DomainException("A completed task cannot change its status.");
 
         Status = newStatus;
     }

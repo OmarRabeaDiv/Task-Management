@@ -79,6 +79,7 @@ public class Project
             throw new ForbiddenException("Admins can only remove members.");
         }
 
+        
         _members.Remove(member);
     }
     public void ChangeMemberRole(Guid userId, ProjectRole newRole)

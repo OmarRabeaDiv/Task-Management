@@ -119,3 +119,30 @@ POST {{host}}/api/projects/{{projectId}}/tasks
 Content-Type: application/json
 
 { "title": "Anonymous", "priority": 1, "dueDate": "{{futureDate}}" }
+
+### 10. Owner lists, default paging. Expect 200, totalCount 2, items sorted by dueDate
+GET {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{ownerToken}}
+
+### 11. Page 2 of size 1. Expect 200, exactly 1 item, totalCount still 2
+GET {{host}}/api/projects/{{projectId}}/tasks?page=2&pageSize=1
+Authorization: Bearer {{ownerToken}}
+
+### 12. Sam (a Member) lists. Expect 200
+GET {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{samToken}}
+
+### 13. Page 0. Expect 400
+GET {{host}}/api/projects/{{projectId}}/tasks?page=0
+Authorization: Bearer {{ownerToken}}
+
+### 14. pageSize too large. Expect 400
+GET {{host}}/api/projects/{{projectId}}/tasks?pageSize=1000
+Authorization: Bearer {{ownerToken}}
+
+### 15. Unknown project. Expect 404
+GET {{host}}/api/projects/{{randomId}}/tasks
+Authorization: Bearer {{ownerToken}}
+
+### 16. No token. Expect 401
+GET {{host}}/api/projects/{{projectId}}/tasks

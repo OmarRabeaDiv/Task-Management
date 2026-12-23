@@ -9,4 +9,8 @@ public interface ITaskItemRepository
 
     Task<PagedResult<TaskDto>> GetPageByProjectIdAsync(Guid projectId, int page, int pageSize);
     Task AddAsync(TaskItem task);
+
+    Task<TaskItem?> GetByIdInProjectAsync(Guid projectId, Guid taskId);
+
+    Task<List<TaskItem>> GetNotCompletedTasksForMemberInProjectAsync(Guid projectId, Guid memberId);
 }

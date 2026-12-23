@@ -17,7 +17,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(); 
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -9,4 +9,5 @@ public interface IProjectRepository
     Task AddAsync(Project project);
 
     Task<bool> ExistsByNameForOwnerAsync(Guid ownerId, string name);// whether same project exist with same owner
+    // Task<IEnumerable<Project>?> GetUserProjects(Guid userId);
 }

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagement.API.DTOs.Projects;
+using TaskManagement.Application.Models;
 using TaskManagement.Application.Services.Projects;
 
 namespace TaskManagement.API.Controllers
@@ -13,16 +14,21 @@ namespace TaskManagement.API.Controllers
     public class ProjectsController(
         CreateProjectService createProjectService, 
         AddProjectMemberService addProjectMemberService,
-        RemoveProjectMemberService removeProjectMemberService) : ControllerBase
+        RemoveProjectMemberService removeProjectMemberService,
+        GetProjectDetailsService getProjectDetails) : ControllerBase
     {
+        private Guid GetUserId()
+        {
+            var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return Guid.TryParse(value, out var id)? id
+            : throw new InvalidOperationException("The token has no valid user id.");
+        }
+        
         [HttpPost]
         public async Task<IActionResult> Create(
             CreateProjectRequest request)
         {
-            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (!Guid.TryParse(userId, out var ownerId))
-                return Unauthorized();
+            var ownerId = GetUserId();
 
             var projectId = await createProjectService.ExecuteAsync(
                 request.Name,
@@ -35,7 +41,7 @@ namespace TaskManagement.API.Controllers
         [HttpPost("{projectId:guid}/members")] //:guid makes ASP.NET reject a malformed id before your code runs
         public async Task<IActionResult> AddMember(Guid projectId, AddMemberRequest request)
         {
-            Guid actorId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            Guid actorId = GetUserId();
             await addProjectMemberService.ExecuteAsync(projectId, actorId, request.UserId);
             return NoContent();
         }
@@ -43,9 +49,18 @@ namespace TaskManagement.API.Controllers
         [HttpDelete("{projectId:guid}/members/{userId:guid}")]
         public async Task<IActionResult> RemoveMember(Guid projectId, Guid userId)
         {
-            var actorId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var actorId = GetUserId();
             await removeProjectMemberService.ExecuteAsync(projectId, actorId, userId);
             return NoContent();
         }
+
+        [HttpGet("{projectId:guid}")]
+        public async Task<IActionResult> GetProjectDetails(Guid projectId)
+        {
+            var actorId = GetUserId();
+            return Ok(await getProjectDetails.ExecuteAsync(projectId, actorId));
+        }
+
+        
     }
 }

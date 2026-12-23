@@ -9,6 +9,7 @@ namespace TaskManagement.Application.Services.Projects;
 
 public class RemoveProjectMemberService(
     IProjectRepository projectRepository,
+    ITaskItemRepository taskItemRepository,
     IUnitOfWork unitOfWork)
 {
     public async Task ExecuteAsync(Guid projectId, Guid actorId, Guid userToRemove)
@@ -17,6 +18,13 @@ public class RemoveProjectMemberService(
         ?? throw new NotFoundException("Project is not found");
 
         project.RemoveMember(actorId, userToRemove);
+
+        var openTasks = await taskItemRepository.GetNotCompletedTasksForMemberInProjectAsync(projectId, userToRemove);
+
+        foreach (var task in openTasks)
+        {
+            task.UnAssign();
+        }
 
         await unitOfWork.SaveChangesAsync();
     }
