@@ -63,7 +63,7 @@ namespace TaskManagement.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ListMine([FromQuery] PagingRequest request)
+        public async Task<IActionResult> ListMine([FromQuery] PagingRequest request, [FromServices] ListMyProjectsService listMyProjectsService)
         {
             var result = await listMyProjectsService.ExecuteAsync(GetUserId(), request.Page, request.PageSize);
             return Ok(result);
