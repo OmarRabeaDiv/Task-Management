@@ -1,6 +1,6 @@
 # Task Management API
 
-![CI](https://github.com/YOUR-USER/YOUR-REPO/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/OmarRabeaDiv/Task-Management/actions/workflows/ci.yml/badge.svg)
 
 A REST API where users create projects, invite members with roles, and manage tasks inside those projects.
 Built with .NET, Clean Architecture, and domain-driven design, and covered by 170+ automated tests.
