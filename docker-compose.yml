@@ -1,0 +1,38 @@
+# One command to run everything:  docker compose up --build
+# API: http://localhost:8080/scalar   (API reference UI, enabled because the environment is Development)
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Demo_Passw0rd_123"
+    ports:
+      - "1434:1433"            # host port 1434, so it never collides with a SQL Server you already run
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy   # wait until SQL Server accepts connections
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ApplyMigrations: "true"        # create/update the database on startup (demo convenience)
+      ConnectionStrings__DefaultConnection: "Server=db;Database=TaskManagementDb;User Id=sa;Password=Demo_Passw0rd_123;TrustServerCertificate=True"
+      Jwt__Issuer: "TaskManagement"
+      Jwt__Audience: "TaskManagementClient"
+      # Demo-only default. For anything real, set JWT_SECRET in your environment or a .env file.
+      Jwt__SecretKey: "${JWT_SECRET:-demo-only-secret-change-me-0123456789abcdef}"
+
+volumes:
+  sqldata:

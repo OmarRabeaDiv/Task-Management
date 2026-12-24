@@ -22,6 +22,9 @@ public class ApiFactory : WebApplicationFactory<Program>
         // Environment variables override appsettings and user-secrets,
         // so the tests never touch your development database.
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", ConnectionString);
+        Environment.SetEnvironmentVariable("Jwt__SecretKey", "test-only-secret-key-with-at-least-32-characters!");
+        Environment.SetEnvironmentVariable("Jwt__Issuer", "TaskManagement");
+        Environment.SetEnvironmentVariable("Jwt__Audience", "TaskManagementClient");
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
