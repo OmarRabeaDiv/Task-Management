@@ -3,4 +3,5 @@
   <Project Path="TaskManagement.Domain/TaskManagement.Domain.csproj" />
   <Project Path="TaskManagement.Infrastructure/TaskManagement.Infrastructure.csproj" />
   <Project Path="TaskManagement.API/TaskManagement.API.csproj" />
+  <Project Path="TaskManagement.Tests/TaskManagement.Tests.csproj" />
 </Solution>
