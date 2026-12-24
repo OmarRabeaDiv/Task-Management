@@ -21,6 +21,7 @@ public static class ApplicationServiceRegister
         services.AddScoped<ChangeTaskStatusService>();
         services.AddScoped<AssignTaskService>();
         services.AddScoped<UnassignTaskService>();
+        services.AddScoped<ListMyProjectsService>();
         return services;
     }
 }

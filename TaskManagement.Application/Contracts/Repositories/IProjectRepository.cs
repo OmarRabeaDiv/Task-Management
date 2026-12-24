@@ -1,4 +1,5 @@
 using System;
+using TaskManagement.Application.Models;
 using TaskManagement.Domain.Entities;
 
 namespace TaskManagement.Application.Contracts.Repositories;
@@ -9,5 +10,5 @@ public interface IProjectRepository
     Task AddAsync(Project project);
 
     Task<bool> ExistsByNameForOwnerAsync(Guid ownerId, string name);// whether same project exist with same owner
-    // Task<IEnumerable<Project>?> GetUserProjects(Guid userId);
+    Task<PagedResult<ProjectSummaryDto>> GetPageForUserAsync(Guid userId, int page, int pageSize);
 }

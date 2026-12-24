@@ -7,7 +7,7 @@ using TaskManagement.Domain.Entities;
 
 namespace TaskManagement.Application.Services.Projects;
 
-public class RemoveProjectMemberService(
+public partial class RemoveProjectMemberService(
     IProjectRepository projectRepository,
     ITaskItemRepository taskItemRepository,
     IUnitOfWork unitOfWork)

@@ -2,6 +2,7 @@ using System.Data;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TaskManagement.API.DTOs.Common;
 using TaskManagement.API.DTOs.Projects;
 using TaskManagement.Application.Models;
 using TaskManagement.Application.Services.Projects;
@@ -61,6 +62,11 @@ namespace TaskManagement.API.Controllers
             return Ok(await getProjectDetails.ExecuteAsync(projectId, actorId));
         }
 
-        
+        [HttpGet]
+        public async Task<IActionResult> ListMine([FromQuery] PagingRequest request)
+        {
+            var result = await listMyProjectsService.ExecuteAsync(GetUserId(), request.Page, request.PageSize);
+            return Ok(result);
+        }
     }
 }

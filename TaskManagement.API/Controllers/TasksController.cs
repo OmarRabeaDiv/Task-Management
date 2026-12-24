@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using TaskManagement.API.DTOs.Common;
 using TaskManagement.API.DTOs.Tasks;
 using TaskManagement.Application.Services.Tasks;
 using TaskStatus = TaskManagement.Domain.Enums.TaskStatus;
@@ -31,7 +32,7 @@ namespace TaskManagement.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> List(Guid projectId, [FromQuery] ListTasksRequest request)
+        public async Task<IActionResult> List(Guid projectId, [FromQuery] PagingRequest request)
         {
             var actorId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
