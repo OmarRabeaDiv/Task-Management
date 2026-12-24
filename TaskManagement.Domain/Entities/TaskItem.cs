@@ -16,6 +16,8 @@ public class TaskItem
     public Guid? AssignedToUserId { get; private set; }
 
     public Guid ProjectId { get; private set; }
+    public const int MaxTitleLength = 200;
+    public const int MaxDescriptionLength = 1000;
     private TaskItem() { } // For EF Core: skips validation when loading rows
 
     public TaskItem(Guid projectId, string title, string? description,
@@ -30,6 +32,11 @@ public class TaskItem
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Title cannot be empty or null.");
         Title = title.Trim();
+        if (title.Length > MaxTitleLength)
+            throw new ArgumentException($"Title cannot exceed {MaxTitleLength} characters.");
+
+        if ((description?.Length ?? 0) > MaxDescriptionLength)
+            throw new ArgumentException($"Description cannot exceed {MaxDescriptionLength} characters.");
 
         Description = description ?? string.Empty;
 
@@ -60,24 +67,6 @@ public class TaskItem
         Status = newStatus;
     }
 
-    public void UpdateTitle(string newTitle)
-    {
-        if(string.IsNullOrWhiteSpace(newTitle))
-        {
-            throw new ArgumentException("Title cannot be empty or null.");
-        }
-        Title = newTitle;
-    }
-
-    public void UpdatePriority(TaskPriority newPriority)
-    {
-        if(!Enum.IsDefined(typeof(TaskPriority), newPriority))
-        {
-            throw new ArgumentException("Invalid priority value.");
-        }
-        Priority = newPriority;
-    }
-
     public void AssignTo(Guid userId)
     {
         if(userId == Guid.Empty)
@@ -100,6 +89,32 @@ public class TaskItem
         AssignedToUserId = null;
     }
 
+    public void UpdateDetails(string title, string? description, TaskPriority priority, DateTime dueDate)
+    {
+        if (Status == TaskStatus.Completed)
+            throw new DomainException("A completed task cannot be edited.");
+
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Title cannot be empty or null.");
+        title = title.Trim();
+
+        if (title.Length > MaxTitleLength)
+            throw new ArgumentException($"Title cannot exceed {MaxTitleLength} characters.");
+
+        if ((description?.Length ?? 0) > MaxDescriptionLength)
+            throw new ArgumentException($"Description cannot exceed {MaxDescriptionLength} characters.");
+
+        if (!Enum.IsDefined(typeof(TaskPriority), priority))
+            throw new ArgumentException("Invalid priority value.");
+
+        if (dueDate.Date != DueDate.Date && dueDate.Date < DateTime.UtcNow.Date)
+            throw new ArgumentException("Due date cannot be in the past.");
+
+        Title = title;
+        Description = description ?? string.Empty;
+        Priority = priority;
+        DueDate = dueDate;
+    }
    
     
 }

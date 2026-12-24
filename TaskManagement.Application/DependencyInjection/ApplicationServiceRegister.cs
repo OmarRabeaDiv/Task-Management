@@ -22,6 +22,9 @@ public static class ApplicationServiceRegister
         services.AddScoped<AssignTaskService>();
         services.AddScoped<UnassignTaskService>();
         services.AddScoped<ListMyProjectsService>();
+        services.AddScoped<UpdateTaskService>();
+        services.AddScoped<DeleteTaskService>();
+        services.AddScoped<DeleteProjectService>();
         return services;
     }
 }

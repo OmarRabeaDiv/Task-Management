@@ -48,5 +48,7 @@ public class TaskItemRepository(AppDbContext context) : ITaskItemRepository
                     t.ProjectId == projectId &&
                     t.Status != TaskStatus.Completed).ToListAsync();
     }
+
+    public void Remove(TaskItem task) => context.Tasks.Remove(task);
     
 }

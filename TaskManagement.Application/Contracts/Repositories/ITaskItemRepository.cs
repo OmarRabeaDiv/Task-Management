@@ -13,4 +13,6 @@ public interface ITaskItemRepository
     Task<TaskItem?> GetByIdInProjectAsync(Guid projectId, Guid taskId);
 
     Task<List<TaskItem>> GetNotCompletedTasksForMemberInProjectAsync(Guid projectId, Guid memberId);
+
+    void Remove(TaskItem task);
 }

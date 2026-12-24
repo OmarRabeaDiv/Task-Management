@@ -11,4 +11,5 @@ public interface IProjectRepository
 
     Task<bool> ExistsByNameForOwnerAsync(Guid ownerId, string name);// whether same project exist with same owner
     Task<PagedResult<ProjectSummaryDto>> GetPageForUserAsync(Guid userId, int page, int pageSize);
+    void Remove(Project project);
 }

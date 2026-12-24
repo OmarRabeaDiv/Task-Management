@@ -52,4 +52,6 @@ public class ProjectRepository(AppDbContext context) : IProjectRepository
 
         return new PagedResult<ProjectSummaryDto>(items, page, pageSize, totalCount);
     }
+
+    public void Remove(Project project) => context.Projects.Remove(project);
 }

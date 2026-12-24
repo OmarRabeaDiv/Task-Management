@@ -121,6 +121,23 @@ public class Project
             throw new ForbiddenException("You are not a member of this project.");
     }
 
+    public void EnsureCanDeleteTasks(Guid actorId)
+    {
+        var actor = _members.FirstOrDefault(m => m.UserId == actorId)
+            ?? throw new ForbiddenException("You are not a member of this project.");
+
+        if (actor.Role == ProjectRole.Member)
+            throw new ForbiddenException("Only owners and admins can delete tasks.");
+    }
+
+    public void EnsureIsOwner(Guid actorId)
+    {
+        var actor = _members.FirstOrDefault(m => m.UserId == actorId)
+            ?? throw new ForbiddenException("You are not a member of this project.");
+
+        if (actor.Role != ProjectRole.Owner)
+            throw new ForbiddenException("Only the owner can delete the project.");
+    }
     public void EnsureCanBeAssigned(Guid userId)
     {
         if (userId == Guid.Empty)

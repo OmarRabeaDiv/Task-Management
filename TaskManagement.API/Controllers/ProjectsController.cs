@@ -16,7 +16,8 @@ namespace TaskManagement.API.Controllers
         CreateProjectService createProjectService, 
         AddProjectMemberService addProjectMemberService,
         RemoveProjectMemberService removeProjectMemberService,
-        GetProjectDetailsService getProjectDetails) : ControllerBase
+        GetProjectDetailsService getProjectDetails,
+        DeleteProjectService deleteProjectService) : ControllerBase
     {
         private Guid GetUserId()
         {
@@ -67,6 +68,13 @@ namespace TaskManagement.API.Controllers
         {
             var result = await listMyProjectsService.ExecuteAsync(GetUserId(), request.Page, request.PageSize);
             return Ok(result);
+        }
+
+        [HttpDelete("{projectId:guid}")]
+        public async Task<IActionResult> Delete(Guid projectId)
+        {
+            await deleteProjectService.ExecuteAsync(projectId, GetUserId());
+            return NoContent();
         }
     }
 }
