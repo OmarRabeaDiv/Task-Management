@@ -175,8 +175,7 @@ Each row records what was chosen and why. A row marked Open still needs an answe
 - `TransferOwnership` swaps two roles in one save and may collide with the single-owner index. It needs a test before its endpoint is built, and `ChangeMemberRole` still has no actor check.
 - The project details response lists members by id only. Names and emails need one batched lookup, not one query per member.
 - Members are added by user id. Adding by email is planned.
-- The foreign key from a task to its assignee (T10, D12) is decided but not yet in the database. A migration is still needed.
-- Automated tests cover the rules above (172 tests: domain unit tests and API integration tests against a real SQL Server). There are no performance or load tests.
+- Automated tests cover the rules above (174 tests: domain unit tests, API integration tests, and database constraint tests, all against a real SQL Server). There are no performance or load tests.
 - Tokens last 60 minutes and there are no refresh tokens. The development JWT key must be replaced before any deployment.
 - Removing a member loads all of that member's open tasks into memory. This is fine at the expected scale.
 
@@ -196,6 +195,6 @@ A feature is finished when all of these are true:
 
 | Date | Change |
 |---|---|
-| 25 Dec 2026 | Version 0.3. Added 172 automated tests, Docker Compose, and GitHub Actions CI. Marked the assignee foreign key as decided but not yet migrated. |
+| 25 Dec 2026 | Version 0.3. Added 174 automated tests, Docker Compose, and GitHub Actions CI. Added the missing foreign key from a task to its assignee, with tests that go around the API to prove the database enforces it. |
 | 24 Dec 2026 | Version 0.2. Tasks became their own aggregate with a required project. Added the task, member-cleanup, and project-deletion rules, the read endpoints with paging, and decisions D1 to D12. |
 | 22 Dec 2026 | Version 0.1 written from existing code and decisions. |
