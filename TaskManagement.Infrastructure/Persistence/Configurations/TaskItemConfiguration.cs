@@ -2,6 +2,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManagement.Domain.Entities;
+using TaskManagement.Infrastructure.Identity;
 
 namespace TaskManagement.Infrastructure.Persistence.Configurations;
 
@@ -24,5 +25,12 @@ public class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
        .HasForeignKey(t => t.ProjectId)
        .IsRequired()
        .OnDelete(DeleteBehavior.Cascade);
+
+        // AssignedToUserId is a foreign key that points to the aspnetusers.
+       builder.HasOne<ApplicationUser>()
+       .WithMany()
+       .HasForeignKey(t => t.AssignedToUserId)
+       .IsRequired(false)
+       .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222004919_TasksRequireProject";
+    public override string LastMigrationId => "20261224234816_LinkTaskAssigneeToUsers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -243,6 +243,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("AssignedToUserId");
+
                 b.HasIndex("ProjectId");
 
                 b.ToTable("Tasks");
@@ -390,6 +392,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("TaskManagement.Domain.Entities.TaskItem", b =>
             {
+                b.HasOne("TaskManagement.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("AssignedToUserId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("TaskManagement.Domain.Entities.Project", null)
                     .WithMany()
                     .HasForeignKey("ProjectId")
